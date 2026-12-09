@@ -1,0 +1,3 @@
+
+import {NextResponse} from 'next/server'; import {getDB,saveDB} from '@/lib/db'; import {getGateway} from '@/lib/payments';
+export async function POST(req:Request,{params}:{params:Promise<{provider:string}>}){const {provider}=await params; const body=await req.json(); const gw=getGateway(provider); let res; try{res=await gw.handleWebhook(body);}catch(e:any){return NextResponse.json({error:e.message},{status:501});} const db=getDB(); if(db.payments.find(p=>p.transactionId===res.transactionId)) return NextResponse.json({ok:true,idempotent:true}); return NextResponse.json({ok:true,received:res});}

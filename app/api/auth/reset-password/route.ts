@@ -1,0 +1,3 @@
+
+import {NextResponse} from 'next/server'; import bcrypt from 'bcryptjs'; import {getDB,saveDB} from '@/lib/db';
+export async function POST(req:Request){const {token,password}=await req.json(); if(!token||!password||password.length<8) return NextResponse.json({error:'Invalid'},{status:400}); const db=getDB(); const rt=db.passwordResetTokens.find(t=>t.token===token&&!t.used&&new Date(t.expiresAt)>new Date()); if(!rt) return NextResponse.json({error:'Invalid token'},{status:400}); const u=db.users.find(x=>x.id===rt.userId); if(!u) return NextResponse.json({error:'No user'},{status:400}); u.passwordHash=await bcrypt.hash(password,10); rt.used=true; saveDB(db); return NextResponse.json({ok:true});}

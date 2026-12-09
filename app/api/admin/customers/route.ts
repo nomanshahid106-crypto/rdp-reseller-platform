@@ -1,0 +1,4 @@
+
+import {NextResponse} from 'next/server'; import {requireAdmin} from '@/lib/auth'; import {getDB,saveDB,audit} from '@/lib/db';
+export async function GET(){const a=await requireAdmin(); if(!a) return NextResponse.json({error:'Forbidden'},{status:403}); const db=getDB(); return NextResponse.json({customers:db.users.filter(u=>u.role==='customer').map(u=>({id:u.id,name:u.name,email:u.email,status:u.status,createdAt:u.createdAt,orders:db.orders.filter(o=>o.userId===u.id)}))});}
+export async function PATCH(req:Request){const a=await requireAdmin(); if(!a) return NextResponse.json({error:'Forbidden'},{status:403}); const {id,status}=await req.json(); const db=getDB(); const u=db.users.find(x=>x.id===id); if(!u) return NextResponse.json({error:'Not found'},{status:404}); u.status=status; saveDB(db); audit(a.id,'customer_status',id+':'+status); return NextResponse.json({ok:true});}

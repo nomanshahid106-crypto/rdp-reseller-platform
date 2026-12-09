@@ -1,0 +1,2 @@
+
+"use client"; import {useState} from 'react'; import CopyButton from './CopyButton'; export default function PasswordField({value}:{value:string}){const [show,setShow]=useState(false); return <span className="inline-flex items-center gap-2"><span className="font-mono">{show?value:'••••••••••'}</span><button onClick={()=>setShow(!show)} className="text-xs bg-slate-800 text-slate-200 px-2 py-1 rounded">{show?'Hide':'Show'}</button><CopyButton text={value}/></span>}

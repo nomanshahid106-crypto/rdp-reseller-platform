@@ -1,0 +1,4 @@
+
+import {NextResponse} from 'next/server'; import {requireAdmin} from '@/lib/auth'; import {getDB,saveDB} from '@/lib/db';
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){const a=await requireAdmin(); if(!a) return NextResponse.json({error:'Forbidden'},{status:403}); const {id}=await params; const db=getDB(); const s=db.suppliers.find(x=>x.id===id); if(!s) return NextResponse.json({error:'Not found'},{status:404}); Object.assign(s,await req.json()); saveDB(db); return NextResponse.json({supplier:s});}
+export async function DELETE(_:Request,{params}:{params:Promise<{id:string}>}){const a=await requireAdmin(); if(!a) return NextResponse.json({error:'Forbidden'},{status:403}); const {id}=await params; const db=getDB(); db.suppliers=db.suppliers.filter(x=>x.id!==id); saveDB(db); return NextResponse.json({ok:true});}

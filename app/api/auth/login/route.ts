@@ -1,0 +1,4 @@
+
+import {NextResponse} from 'next/server'; import bcrypt from 'bcryptjs'; import {z} from 'zod'; import {getDB,audit} from '@/lib/db'; import {createSession,rateLimit} from '@/lib/auth';
+const S=z.object({email:z.string().email(),password:z.string().min(1)});
+export async function POST(req:Request){if(!rateLimit('login')) return NextResponse.json({error:'Too many attempts'},{status:429}); const b=S.safeParse(await req.json()); if(!b.success) return NextResponse.json({error:'Invalid input'},{status:400}); const u=getDB().users.find(x=>x.email===b.data.email.toLowerCase()); if(!u||!(await bcrypt.compare(b.data.password,u.passwordHash))) return NextResponse.json({error:'Invalid credentials'},{status:401}); if(u.status!=='active') return NextResponse.json({error:'Account suspended'},{status:403}); audit(u.id,'login',u.email); await createSession(u); return NextResponse.json({user:{id:u.id,email:u.email,role:u.role,name:u.name}});}

@@ -1,0 +1,2 @@
+
+import {getDB} from '@/lib/db'; import PackageCard from '@/components/PackageCard'; export const dynamic='force-dynamic'; export default function Page(){const pkgs=getDB().packages.filter(p=>p.isActive); return <div className="max-w-7xl mx-auto px-4 py-12"><h1 className="text-4xl font-bold text-white">RDP Packages</h1><p className="text-slate-400 mt-2">All prices in USD, loaded dynamically. Packages marked DEMO use demo data.</p><div className="grid md:grid-cols-3 gap-6 mt-8">{pkgs.map(p=><PackageCard key={p.id} p={p}/>)}</div></div>}
