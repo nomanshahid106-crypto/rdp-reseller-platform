@@ -1,2 +1,1 @@
-
-export default function StatusBadge({s}:{s:string}){const c=s==='Delivered'||s==='Payment Verified'?'bg-emerald-500/20 text-emerald-300':s==='Delayed'?'bg-amber-500/20 text-amber-300':s==='Failed'||s==='Refunded'?'bg-red-500/20 text-red-300':'bg-blue-500/20 text-blue-300'; return <span className={`px-2 py-1 rounded text-xs ${c}`}>{s}</span>}
+export default function StatusBadge({s}:{s:string}){const c=s==='Delivered'||s==='Payment Verified'?'bg-emerald-50 text-emerald-700 border-emerald-200':s==='Delayed'?'bg-amber-50 text-amber-700 border-amber-200':s==='Failed'||s==='Refunded'?'bg-red-50 text-red-600 border-red-200':'bg-blue-50 text-brand border-blue-200'; return <span className={`inline-block px-2.5 py-[3px] rounded-full border text-xs font-medium ${c}`}>{s}</span>}
