@@ -40,6 +40,24 @@ body {
 }
 .btn-primary:hover { background: #0b66c4; border-color: #0b66c4; }
 
+.btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #28a745;
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.925rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 4px;
+  border: 1px solid #28a745;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  text-align: center;
+}
+.btn-success:hover { background: #218838; border-color: #218838; }
+
 .btn-secondary {
   display: inline-flex;
   align-items: center;
