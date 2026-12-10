@@ -33,7 +33,10 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const pkgs = getDB().packages.filter(p => p.isActive).slice(0, 3);
+  // Newest first (stable sort keeps seed order among equal timestamps) so a
+  // package created in admin surfaces here instead of always showing pkg1–3.
+  const pkgs = [...getDB().packages].filter(p => p.isActive)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   return (
     <div>
       {/* Hero */}

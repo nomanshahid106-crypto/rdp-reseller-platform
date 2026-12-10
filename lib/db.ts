@@ -4,8 +4,14 @@ import type {DB} from './types'; import {encryptText,uid} from './crypto';
 const DIR=path.join(process.cwd(),'data'); const FILE=path.join(DIR,'db.json');
 const TMPDIR=path.join('/tmp','rdp-reseller-platform'); const TMPFILE=path.join(TMPDIR,'db.json');
 let cache:DB|null=null; let activeFile:string|null=FILE; let memoryOnly=false;
+let loadedFrom:string|null=null; let loadedMtimeMs=-1;
 function tryRead(p:string):DB|null{try{return JSON.parse(fs.readFileSync(p,'utf8')) as DB;}catch{return null;}}
 function tryWrite(p:string,db:DB):boolean{try{fs.mkdirSync(path.dirname(p),{recursive:true}); fs.writeFileSync(p,JSON.stringify(db,null,2)); return true;}catch{return false;}}
+function mtimeOf(p:string):number{try{return fs.statSync(p).mtimeMs;}catch{return -1;}}
+// The freshest on-disk copy wins: another process/instance may have written
+// since this process loaded its in-memory cache.
+function freshestFile():{path:string,mtimeMs:number}|null{let best:{path:string,mtimeMs:number}|null=null; for(const p of [FILE,TMPFILE]){const m=mtimeOf(p); if(m>=0&&(!best||m>best.mtimeMs)) best={path:p,mtimeMs:m};} return best;}
+function noteLoaded(p:string){loadedFrom=p; loadedMtimeMs=mtimeOf(p); if(loadedMtimeMs>=0) activeFile=p;}
 function seed():DB{
  const now=new Date().toISOString();
  const admin={id:'user_admin',name:'Admin',email:'admin@rdp.local',passwordHash:bcrypt.hashSync('Admin@12345',10),role:'admin' as const,status:'active' as const,emailVerified:true,createdAt:now,updatedAt:now};
@@ -30,8 +36,18 @@ function seed():DB{
  const ful=[{id:'ful1',orderId:'ORD-DEMO-001',supplierId:'sup1',supplierName:'Demo Supplier A',supplierOrderRef:'SUP-DEMO-001',host:'203.0.113.10',username:'Administrator',passwordEnc:encryptText('DemoRDP@123'),port:3389,location:'United States',os:'Windows Server 2022',supplierCostUSD:7.20,expiryDate:exp,internalNotes:'Demo fulfilment (TEST-NET IP)',deliveredAt:now,deliveredBy:admin.id,createdAt:now}];
  return {users:[admin,demo],packages:pkgs,orders,payments,suppliers:sup,fulfilments:ful,refunds:[],emailLogs:[],auditLogs:[],supportRequests:[],passwordResetTokens:[]};
 }
-export function getDB():DB{if(cache) return cache; cache=tryRead(FILE)||tryRead(TMPFILE); if(cache){return cache;} cache=seed(); saveDB(cache); return cache;}
-export function saveDB(db:DB){cache=db; if(memoryOnly) return; if(activeFile && tryWrite(activeFile,db)) return; // primary path failed (e.g. Vercel read-only FS) — fall back to /tmp, then memory-only
- if(tryWrite(TMPFILE,db)){activeFile=TMPFILE; return;} memoryOnly=true; activeFile=null;}
+export function getDB():DB{
+ if(!memoryOnly){
+  const fresh=freshestFile();
+  if(fresh&&(cache===null||fresh.path!==loadedFrom||fresh.mtimeMs!==loadedMtimeMs)){
+   const disk=tryRead(fresh.path);
+   if(disk){cache=disk; noteLoaded(fresh.path); return cache;}
+  }
+ }
+ if(cache) return cache;
+ cache=seed(); saveDB(cache); return cache;
+}
+export function saveDB(db:DB){cache=db; if(memoryOnly) return; if(activeFile && tryWrite(activeFile,db)){noteLoaded(activeFile); return;} // primary path failed (e.g. Vercel read-only FS) — fall back to /tmp, then memory-only
+ if(tryWrite(TMPFILE,db)){activeFile=TMPFILE; noteLoaded(TMPFILE); return;} memoryOnly=true; activeFile=null;}
 export function audit(actorId:string,action:string,detail:string){const db=getDB(); db.auditLogs.push({id:uid('aud_'),actorId,action,detail,createdAt:new Date().toISOString()}); saveDB(db);}
 export {uid};
