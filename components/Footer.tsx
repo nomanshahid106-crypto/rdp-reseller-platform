@@ -2,6 +2,22 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { Logo } from './public';
+
+const COLS: { title: string; links: [string, string][] }[] = [
+  {
+    title: 'Product',
+    links: [['RDP Packages', '/packages'], ['How It Works', '/#how-it-works'], ['FAQs', '/faq'], ['Create Account', '/register']],
+  },
+  {
+    title: 'Company',
+    links: [['About Us', '/about'], ['Contact Us', '/contact'], ['Log in', '/login']],
+  },
+  {
+    title: 'Legal',
+    links: [['Terms and Conditions', '/terms'], ['Privacy Policy', '/privacy'], ['Refund Policy', '/refund-policy']],
+  },
+];
 
 /* Public footer. Hidden wherever the sidebar shell design is in use:
    /dashboard, /admin, and — for logged-in users — /packages + /checkout/*. */
@@ -18,32 +34,39 @@ export default function Footer({ initialAuthed = false }: { initialAuthed?: bool
   if (inShell) return null;
 
   return (
-    <footer className="bg-navy-dark text-[#b9c9da]">
-      <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8 text-sm">
-        <div>
-          <p className="text-white font-extrabold text-lg tracking-wide">RDP<span className="text-brand-light">RESELLER</span></p>
-          <p className="mt-3 leading-6">Remote Desktop packages delivered manually after verified payment, with credentials stored encrypted in your account.</p>
+    <footer className="relative overflow-hidden bg-navy-dark text-[#b9c9da]">
+      <div className="absolute -top-32 right-0 w-[420px] h-[300px] rounded-full bg-brand/10 blur-[110px] pointer-events-none" aria-hidden="true" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-10">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-5 text-sm leading-7">
+              Windows Remote Desktop packages, delivered manually after verified payment —
+              with your credentials stored encrypted and shown only in your account.
+            </p>
+            <p className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-[#d7e4f2] bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+              All systems operational
+            </p>
+          </div>
+          {COLS.map(col => (
+            <nav key={col.title} aria-label={col.title}>
+              <p className="text-white font-semibold text-[15px]">{col.title}</p>
+              <ul className="mt-4 space-y-1">
+                {col.links.map(([label, href]) => (
+                  <li key={href + label}>
+                    <Link href={href} className="inline-block py-1.5 text-sm text-[#b9c9da] hover:text-white hover:translate-x-0.5 transition-all rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light/50">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-        <div>
-          <p className="text-white font-semibold mb-3">Company</p>
-          <Link className="block py-1 hover:text-white" href="/about">About Us</Link>
-          <Link className="block py-1 hover:text-white" href="/contact">Contact Us</Link>
-          <Link className="block py-1 hover:text-white" href="/faq">FAQs</Link>
-        </div>
-        <div>
-          <p className="text-white font-semibold mb-3">Legal</p>
-          <Link className="block py-1 hover:text-white" href="/terms">Terms and Conditions</Link>
-          <Link className="block py-1 hover:text-white" href="/privacy">Privacy Policy</Link>
-          <Link className="block py-1 hover:text-white" href="/refund-policy">Refund Policy</Link>
-        </div>
-        <div>
-          <p className="text-white font-semibold mb-3">Account</p>
-          <Link className="block py-1 hover:text-white" href="/login">Login</Link>
-          <Link className="block py-1 hover:text-white" href="/register">Register</Link>
-          <Link className="block py-1 hover:text-white" href="/packages">RDP Packages</Link>
+        <div className="border-t border-white/10 mt-12 pt-7 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#8fa8bf]">
+          <p>© {new Date().getFullYear()} RDP Reseller. All rights reserved.</p>
+          <p>Estimated delivery 10–15 minutes after verified payment.</p>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-[#8fa8bf]">Live payments are disabled until an approved gateway is configured.</div>
     </footer>
   );
 }
