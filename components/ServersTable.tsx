@@ -167,8 +167,7 @@ export default function ServersTable({ orders }: { orders: any[] }) {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="data-table min-w-[920px]">
+        <table className="data-table">
             <thead>
               <tr><th>Server ↕</th><th>Location ↕</th><th>IP Address ↕</th><th>Due Date ↕</th><th>Pricing ↕</th><th>Status ↕</th><th>Action</th></tr>
             </thead>
@@ -183,12 +182,14 @@ export default function ServersTable({ orders }: { orders: any[] }) {
                 const exp = serverExpiry(o);
                 return (
                   <tr key={o.id}>
-                    <td>
-                      <div className="text-ink font-medium">{o.package?.name || 'RDP'}</div>
-                      <div className="text-xs text-slate-400 mt-0.5">{shortCode(o.id)}</div>
+                    <td data-label="Server">
+                      <div>
+                        <div className="text-ink font-medium">{o.package?.name || 'RDP'}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">{shortCode(o.id)}</div>
+                      </div>
                     </td>
-                    <td><span className="mr-2 text-base" aria-hidden="true">{flagFor(loc)}</span>{loc}</td>
-                    <td>
+                    <td data-label="Location"><span><span className="mr-2 text-base" aria-hidden="true">{flagFor(loc)}</span>{loc}</span></td>
+                    <td data-label="IP Address">
                       {delivered && ip ? (
                         <span className="inline-flex items-center gap-2">
                           <span className="font-mono text-[13.5px] text-ink">{ip}</span>
@@ -198,13 +199,15 @@ export default function ServersTable({ orders }: { orders: any[] }) {
                         <span className="text-slate-400">— Pending</span>
                       )}
                     </td>
-                    <td>{delivered && exp ? fmtDue(exp) : '—'}</td>
-                    <td>
-                      <div className="text-ink">${Number(o.amountUSD).toFixed(2)}</div>
-                      <div className="text-xs text-slate-400 mt-0.5">{periodLabel(o.package?.durationDays)}</div>
+                    <td data-label="Due Date">{delivered && exp ? fmtDue(exp) : '—'}</td>
+                    <td data-label="Pricing">
+                      <div>
+                        <div className="text-ink">${Number(o.amountUSD).toFixed(2)}</div>
+                        <div className="text-xs text-slate-400 mt-0.5">{periodLabel(o.package?.durationDays)}</div>
+                      </div>
                     </td>
-                    <td><ServerStatusPill status={st} /></td>
-                    <td>
+                    <td data-label="Status"><ServerStatusPill status={st} /></td>
+                    <td data-label="Action">
                       <div className="flex items-center gap-2 flex-wrap">
                         {st.label === 'Awaiting Payment' ? (
                           <Link href={`/checkout/pay/${o.id}`} className="btn-primary !px-4 !py-2 !text-[13.5px]">Pay Now</Link>
@@ -221,7 +224,6 @@ export default function ServersTable({ orders }: { orders: any[] }) {
               })}
             </tbody>
           </table>
-        </div>
 
         {/* Footer */}
         <div className="px-5 py-4 border-t border-[#eef2f7] text-sm text-slate-500">

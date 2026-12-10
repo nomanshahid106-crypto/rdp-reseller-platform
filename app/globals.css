@@ -179,3 +179,46 @@ textarea.input { resize: vertical; }
   color: #8496ab;
   padding: 2rem 1rem;
 }
+
+/* ---------- Mobile: data tables become stacked label:value cards ----------
+   No horizontal table scrolling on phones — each row is a card and each
+   cell shows its column label (data-label) next to the value. */
+@media (max-width: 767px) {
+  body { overflow-x: clip; }
+  .data-table { display: block; }
+  .data-table thead { display: none; }
+  .data-table tbody { display: block; padding: 0.35rem 0; }
+  .data-table tbody tr {
+    display: block;
+    margin: 0.75rem;
+    padding: 0.35rem 0;
+    background: #fff;
+    border: 1px solid #e3e9f0;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(18, 40, 63, 0.05);
+  }
+  .data-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #f2f6fb;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .data-table tbody tr td:last-child { border-bottom: none; }
+  .data-table tbody tr:hover td { background: transparent; }
+  .data-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #12283f;
+  }
+  .data-table td.empty-cell { display: block; text-align: center; }
+  /* Action button groups sit at the right edge and may wrap neatly */
+  .data-table td > div { justify-content: flex-end; }
+}

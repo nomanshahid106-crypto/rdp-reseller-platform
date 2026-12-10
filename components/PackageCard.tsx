@@ -7,7 +7,7 @@ export default function PackageCard({ p }: { p: any }) {
         <h3 className="text-ink font-bold text-lg leading-snug">{p.name}</h3>
         {p.isDemo && <span className="text-[11px] font-bold tracking-wide bg-amber-100 text-amber-700 px-2 py-1 rounded shrink-0">DEMO</span>}
       </div>
-      <p className="text-slate-500 text-sm mt-2 flex-1 leading-6">{p.description}</p>
+      {p.description ? <p className="text-slate-500 text-sm mt-2 flex-1 leading-6">{p.description}</p> : <div className="flex-1" />}
       <ul className="text-slate-600 text-sm mt-5 space-y-2 border-t border-[#eef2f7] pt-5">
         <li className="flex justify-between gap-3"><span className="text-slate-400">Location</span><span className="font-medium text-ink">{p.location}</span></li>
         <li className="flex justify-between gap-3"><span className="text-slate-400">OS</span><span className="font-medium text-ink">{p.os}</span></li>

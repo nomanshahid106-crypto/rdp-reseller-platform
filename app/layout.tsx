@@ -1,5 +1,6 @@
 import './globals.css';
 import { Inter } from 'next/font/google';
+import { cookies } from 'next/headers';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -12,13 +13,16 @@ const inter = Inter({
 
 export const metadata = { title: 'RDP Reseller Platform', description: 'Buy RDP packages securely' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Session-cookie presence only (no DB read) so the public chrome can hide
+  // itself immediately on pages that render inside the dashboard shell.
+  const initialAuthed = !!(await cookies()).get('session')?.value;
   return (
     <html lang="en" className={inter.variable}>
       <body>
-        <Header />
+        <Header initialAuthed={initialAuthed} />
         <main className="min-h-screen">{children}</main>
-        <Footer />
+        <Footer initialAuthed={initialAuthed} />
       </body>
     </html>
   );

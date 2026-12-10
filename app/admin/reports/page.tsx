@@ -1,10 +1,10 @@
 "use client"; import {useEffect,useState} from 'react'; import {PageHeader} from '@/components/shell'; export default function Page(){const [r,setR]=useState<any>(null); useEffect(()=>{fetch('/api/admin/reports').then(x=>x.json()).then(setR)},[]); if(!r) return <p className="text-slate-500">Loading…</p>; return <div><PageHeader title="Reports"/>
  <div className="card p-6"><p className="text-slate-600 text-[15px] leading-7">Revenue <b className="text-ink">${r.revenue}</b> · Supplier costs <b className="text-ink">${r.costs}</b> · Gateway fees <b className="text-ink">${r.fees}</b> · Refunds <b className="text-ink">${r.refunds}</b> · <span className="text-ink font-semibold">Net Profit ${r.netProfit}</span></p></div>
  <h2 className="text-[21px] font-light text-ink mt-10 mb-4">Monthly</h2>
- <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="data-table min-w-[560px]"><thead><tr><th>Month ↕</th><th>Revenue ↕</th><th>Expenses ↕</th><th>Profit ↕</th></tr></thead><tbody>
- {r.monthly.length===0?<tr><td colSpan={4} className="empty-cell">No data found</td></tr>:r.monthly.map((m:any)=><tr key={m.month}><td className="font-medium text-ink">{m.month}</td><td>${m.revenue.toFixed(2)}</td><td>${m.expenses.toFixed(2)}</td><td>${m.profit.toFixed(2)}</td></tr>)}
- </tbody></table></div></div>
+ <div className="card overflow-hidden"><table className="data-table"><thead><tr><th>Month ↕</th><th>Revenue ↕</th><th>Expenses ↕</th><th>Profit ↕</th></tr></thead><tbody>
+ {r.monthly.length===0?<tr><td colSpan={4} className="empty-cell">No data found</td></tr>:r.monthly.map((m:any)=><tr key={m.month}><td data-label="Month" className="font-medium text-ink">{m.month}</td><td data-label="Revenue">${m.revenue.toFixed(2)}</td><td data-label="Expenses">${m.expenses.toFixed(2)}</td><td data-label="Profit">${m.profit.toFixed(2)}</td></tr>)}
+ </tbody></table></div>
  <h2 className="text-[21px] font-light text-ink mt-10 mb-4">Profit Per Order</h2>
- <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="data-table min-w-[680px]"><thead><tr><th>Order ↕</th><th>Amount ↕</th><th>Supplier ↕</th><th>Fee ↕</th><th>Refund ↕</th><th>Profit ↕</th></tr></thead><tbody>
- {r.perOrder.length===0?<tr><td colSpan={6} className="empty-cell">No data found</td></tr>:r.perOrder.map((o:any)=><tr key={o.orderId}><td className="font-mono text-[13px]">{o.orderId}</td><td>${o.amount}</td><td>${o.supplierCost}</td><td>${o.fee}</td><td>${o.refund}</td><td className="font-medium text-ink">${o.profit}</td></tr>)}
- </tbody></table></div></div></div>}
+ <div className="card overflow-hidden"><table className="data-table"><thead><tr><th>Order ↕</th><th>Amount ↕</th><th>Supplier ↕</th><th>Fee ↕</th><th>Refund ↕</th><th>Profit ↕</th></tr></thead><tbody>
+ {r.perOrder.length===0?<tr><td colSpan={6} className="empty-cell">No data found</td></tr>:r.perOrder.map((o:any)=><tr key={o.orderId}><td data-label="Order" className="font-mono text-[13px]">{o.orderId}</td><td data-label="Amount">${o.amount}</td><td data-label="Supplier">${o.supplierCost}</td><td data-label="Fee">${o.fee}</td><td data-label="Refund">${o.refund}</td><td data-label="Profit" className="font-medium text-ink">${o.profit}</td></tr>)}
+ </tbody></table></div></div>}

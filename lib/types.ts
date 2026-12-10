@@ -1,7 +1,7 @@
 
 export type Role='customer'|'admin';
 export interface User{id:string;name:string;email:string;passwordHash:string;role:Role;status:'active'|'suspended';emailVerified:boolean;createdAt:string;updatedAt:string}
-export interface Pkg{id:string;name:string;description:string;location:string;os:string;ram:string;cpu:string;storage:string;durationDays:number;priceUSD:number;isActive:boolean;isDemo:boolean;createdAt:string;updatedAt:string}
+export interface Pkg{id:string;name:string;description?:string;location:string;os:string;ram:string;cpu:string;storage:string;durationDays:number;priceUSD:number;isActive:boolean;isDemo:boolean;createdAt:string;updatedAt:string}
 export type PayStatus='Awaiting Payment'|'Payment Verified'|'Failed'|'Refunded';
 export type FulStatus='Processing'|'Delayed'|'Delivered'|'Failed'|'Refunded'|'Pending';
 export interface Order{id:string;userId:string;packageId:string;amountUSD:number;paymentStatus:PayStatus;fulfilmentStatus:FulStatus;createdAt:string;updatedAt:string;expiryDate?:string|null}

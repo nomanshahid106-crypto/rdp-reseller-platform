@@ -208,7 +208,7 @@ export function EmptyState({ title, subtext, ctaLabel, ctaHref }: { title: strin
 /* ---------------- Tabs ---------------- */
 export function Tabs({ tabs, active, onChange }: { tabs: { key: string; label: string }[]; active: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex gap-7 sm:gap-9 border-b border-line overflow-x-auto">
+    <div className="flex gap-5 sm:gap-9 border-b border-line overflow-x-auto">
       {tabs.map(t => (
         <button
           key={t.key}
