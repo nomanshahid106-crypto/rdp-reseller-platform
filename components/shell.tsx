@@ -72,9 +72,9 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
   }, [pathname]);
 
   const linkCls = (active: boolean) =>
-    `flex items-center gap-3 px-6 py-[13px] text-[15px] transition-colors ${active ? 'bg-navy-hover text-white font-medium' : 'text-white/85 hover:bg-white/5 hover:text-white'}`;
+    `relative flex items-center gap-3 px-6 py-[13px] text-[15px] transition-colors ${active ? 'bg-white/10 text-white font-medium' : 'text-white/85 hover:bg-white/5 hover:text-white'}`;
   const subCls = (active: boolean) =>
-    `block pl-[52px] pr-6 py-[9px] text-[14px] transition-colors ${active ? 'text-white font-medium' : 'text-subtle hover:text-white'}`;
+    `block pl-[52px] pr-6 py-[9px] text-[14px] transition-colors ${active ? 'text-white font-medium bg-white/5 shadow-[inset_3px_0_0_#4da3ff]' : 'text-subtle hover:text-white'}`;
 
   return (
     <div className="min-h-screen bg-mist">
@@ -92,6 +92,7 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
               const active = isActive(pathname, item.href);
               return (
                 <Link key={item.label} href={item.href!} className={linkCls(active)}>
+                  {active && <span className="absolute left-0 top-0 bottom-0 w-[3.5px] bg-brand-light rounded-r" aria-hidden="true" />}
                   {item.icon}<span>{item.label}</span>
                 </Link>
               );
@@ -130,7 +131,7 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
       {/* Content column */}
       <div className="lg:pl-[264px] flex flex-col min-h-screen">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 bg-white border-b border-line h-16 flex items-stretch">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-line shadow-[0_1px_3px_rgba(18,40,63,0.05)] h-16 flex items-stretch">
           <button className="lg:hidden px-4 text-ink flex items-center" onClick={() => setMobileOpen(true)} aria-label="Open menu">{Icons.menu}</button>
           <div className="ml-auto flex items-stretch">
             <div className="relative flex items-stretch" ref={userRef}>

@@ -11,10 +11,24 @@ export function serverExpiry(o: any): string | null {
   return o?.fulfilment?.expiryDate || o?.expiryDate || null;
 }
 
+/* An RDP counts as assigned ONLY when a fulfilment record with an actual
+   IP/hostname exists for the order (created solely by an admin delivery
+   submission). Payment status or elapsed time never assign an RDP. */
+export function hasAssignedRDP(o: any): boolean {
+  return !!(o?.fulfilment && (o.fulfilment.ipAddress || o.fulfilment.host));
+}
+
+/* Stable RDP ID, derived deterministically from the order once assigned. */
+export function rdpIdFor(o: any): string | null {
+  return hasAssignedRDP(o) ? `RDP-${shortCode(o.id)}` : null;
+}
+
 export function serverStatus(o: any): ServerStatus {
   if (o.paymentStatus === 'Refunded' || o.fulfilmentStatus === 'Refunded') return { label: 'Refunded', tone: 'grey' };
   if (o.paymentStatus === 'Failed' || o.fulfilmentStatus === 'Failed') return { label: 'Failed', tone: 'red' };
-  if (o.fulfilmentStatus === 'Delivered') {
+  // "Active" is computed ONLY from an existing fulfilment with an IP —
+  // a bare 'Delivered' flag without a fulfilment falls through to Processing.
+  if (o.fulfilmentStatus === 'Delivered' && hasAssignedRDP(o)) {
     const exp = serverExpiry(o);
     if (exp && new Date(exp) < new Date()) return { label: 'Expired', tone: 'red' };
     return { label: 'Active', tone: 'green' };
@@ -163,7 +177,7 @@ export default function ServersTable({ orders }: { orders: any[] }) {
                 <tr><td colSpan={7} className="empty-cell">No data found</td></tr>
               ) : pageRows.map(o => {
                 const st = serverStatus(o);
-                const delivered = o.fulfilmentStatus === 'Delivered';
+                const delivered = hasAssignedRDP(o);
                 const ip = o.fulfilment?.ipAddress || o.fulfilment?.host || null;
                 const loc = o.fulfilment?.location || o.package?.location || '—';
                 const exp = serverExpiry(o);
