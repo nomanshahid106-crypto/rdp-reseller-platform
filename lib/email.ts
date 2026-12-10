@@ -12,7 +12,7 @@ const templates:Record<string,(d:any)=>{subject:string;body:string}>={
  refund:d=>({subject:'Refund confirmation',body:`A refund of $${d.amount} for order ${d.orderId} has been recorded. Reason: ${d.reason||''}`}),
  expiryReminder:d=>({subject:'RDP expiry reminder',body:`Your RDP for order ${d.orderId} expires on ${d.expiryDate}.`}),
 };
-export async function sendEmail(template:string,to:string,data:any={}){const fn=templates[template]||templates.registration; const {subject,body}=fn(data); const db=getDB(); db.emailLogs.push({id:uid('em_'),to,subject,template,body,createdAt:new Date().toISOString()}); saveDB(db); console.log('[email]',template,to,subject);
+export async function sendEmail(template:string,to:string,data:any={}){const fn=templates[template]||templates.registration; const {subject,body}=fn(data); const db=await getDB(); db.emailLogs.push({id:uid('em_'),to,subject,template,body,createdAt:new Date().toISOString()}); await saveDB(db); console.log('[email]',template,to,subject);
  if(process.env.SMTP_HOST){try{const tr=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),auth:process.env.SMTP_USER?{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}:undefined}); await tr.sendMail({from:process.env.SMTP_FROM||'noreply@example.com',to,subject,text:body});}catch(e){console.error('SMTP failed',e);}}
  return true;}
 export const templateNames=Object.keys(templates);

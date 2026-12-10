@@ -32,10 +32,10 @@ const STEPS = [
   'View credentials in your dashboard',
 ];
 
-export default function Home() {
+export default async function Home() {
   // Newest first (stable sort keeps seed order among equal timestamps) so a
   // package created in admin surfaces here instead of always showing pkg1–3.
-  const pkgs = [...getDB().packages].filter(p => p.isActive)
+  const pkgs = [...(await getDB()).packages].filter(p => p.isActive)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   return (
     <div>

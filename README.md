@@ -1,6 +1,6 @@
 
 # RDP Reseller Platform
-Production-ready (local JSON data layer) Next.js 15 / React 19 / TypeScript / Tailwind v4 app.
+Next.js 15 / React 19 / TypeScript / Tailwind v4 app. Data layer: Neon Postgres when DATABASE_URL is set, JSON file store for local dev.
 Business flow: customer buys package -> sandbox payment verified server-side -> admin manually buys RDP from supplier -> admin enters credentials -> credentials encrypted (AES-256-GCM) -> customer views in dashboard -> delivery email (never contains password).
 ## Setup
 npm install
@@ -17,12 +17,22 @@ Profit example: $11.99 - $7.20 supplier - $0.66 fee = $4.13 (seeded delivered or
 Safepay / SagePay (Opayo) eligibility for a Pakistan-based merchant and for RDP/VPS resale is NOT confirmed. Do not enable live payments until the owner provides approved merchant credentials and confirms eligibility. Stripe/Safepay/Opayo adapters in lib/payments/stubs.ts throw "not configured" — no fake live success.
 ## Email
 SMTP via SMTP_* env (nodemailer). Without SMTP, emails are logged to the emailLogs collection in data/db.json and console.
-## Database / Production migration
-Dev/demo runtime uses lib/db.ts — a JSON file store at data/db.json (auto-created + seeded, gitignored). The full PostgreSQL schema is in prisma/schema.prisma with docker-compose.yml for local Postgres. To migrate: run Postgres, set DATABASE_URL, `npx prisma migrate dev`, and replace lib/db.ts functions with Prisma queries (same typed collections).
+## Database — Neon setup
+The runtime data layer is lib/db.ts. When `DATABASE_URL` is set it stores all data in **Neon Postgres**; when it is unset (local dev) it falls back to a JSON file store at data/db.json (auto-created + seeded, gitignored).
+
+In Postgres mode the whole DB document lives in a single table `app_state` (id=1, doc jsonb) via the `@neondatabase/serverless` driver. Every read fetches the current row and every write is one atomic upsert, so all serverless instances share the same state — packages/orders created in admin are immediately visible on the public site. The full relational schema in prisma/schema.prisma is kept for a future full relational migration; the runtime does not use Prisma.
+
+To set up Neon:
+1. Create a project at https://console.neon.tech (free tier is fine).
+2. In the project dashboard, copy the **pooled** connection string (the host contains `-pooler`).
+3. Set it as `DATABASE_URL` in `.env.local` (local) and in the Vercel project's Environment Variables (production).
+4. Redeploy. On the first request the app auto-creates the `app_state` table and seeds the demo data — no manual migration step.
+
+docker-compose.yml still provides a plain local Postgres for anyone who wants to run the SQL locally.
 ## Architecture
 app/ public + dashboard + admin + api routes; lib/db.ts, lib/auth.ts (jose JWT httpOnly cookie, bcryptjs), lib/crypto.ts (AES-256-GCM), lib/email.ts (10 templates), lib/payments/ (PaymentGateway-style: SandboxGateway + stubs), components/ reusable UI.
 Security: zod validation, ownership checks, role checks, in-memory auth rate limiting, audit logs, passwords hashed, RDP passwords encrypted and never logged/emailed. Admin MFA: not built-in — add via IdP/reverse-proxy/TOTP before production (documented limitation).
 ## Deployment (Vercel)
-Push to Git, import in Vercel, set env vars from .env.example, use Postgres (above) + persistent storage — the JSON file store is NOT suitable for serverless production persistence.
+Push to Git, import in Vercel, set env vars from .env.example — including `DATABASE_URL` (Neon, see "Neon setup" above). Without DATABASE_URL the app falls back to the JSON file store, which is NOT suitable for serverless production persistence.
 ## Unfinished / stubbed
-Live gateways (Stripe/Safepay/Opayo), real SMTP (needs credentials), built-in admin MFA/TOTP, Prisma runtime (schema only).
+Live gateways (Stripe/Safepay/Opayo), real SMTP (needs credentials), built-in admin MFA/TOTP, Prisma runtime (schema only — the runtime data layer is the Neon document store in lib/db.ts).

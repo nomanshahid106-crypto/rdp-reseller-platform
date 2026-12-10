@@ -1,5 +1,6 @@
 
 import fs from 'fs'; import path from 'path'; import bcrypt from 'bcryptjs';
+import {neon, type NeonQueryFunction} from '@neondatabase/serverless';
 import type {DB} from './types'; import {encryptText,uid} from './crypto';
 const DIR=path.join(process.cwd(),'data'); const FILE=path.join(DIR,'db.json');
 const TMPDIR=path.join('/tmp','rdp-reseller-platform'); const TMPFILE=path.join(TMPDIR,'db.json');
@@ -36,7 +37,8 @@ function seed():DB{
  const ful=[{id:'ful1',orderId:'ORD-DEMO-001',supplierId:'sup1',supplierName:'Demo Supplier A',supplierOrderRef:'SUP-DEMO-001',host:'203.0.113.10',username:'Administrator',passwordEnc:encryptText('DemoRDP@123'),port:3389,location:'United States',os:'Windows Server 2022',supplierCostUSD:7.20,expiryDate:exp,internalNotes:'Demo fulfilment (TEST-NET IP)',deliveredAt:now,deliveredBy:admin.id,createdAt:now}];
  return {users:[admin,demo],packages:pkgs,orders,payments,suppliers:sup,fulfilments:ful,refunds:[],emailLogs:[],auditLogs:[],supportRequests:[],passwordResetTokens:[]};
 }
-export function getDB():DB{
+// ---- File store (local dev fallback, used only when DATABASE_URL is unset) ----
+function getFileDB():DB{
  if(!memoryOnly){
   const fresh=freshestFile();
   if(fresh&&(cache===null||fresh.path!==loadedFrom||fresh.mtimeMs!==loadedMtimeMs)){
@@ -45,9 +47,56 @@ export function getDB():DB{
   }
  }
  if(cache) return cache;
- cache=seed(); saveDB(cache); return cache;
+ cache=seed(); saveFileDB(cache); return cache;
 }
-export function saveDB(db:DB){cache=db; if(memoryOnly) return; if(activeFile && tryWrite(activeFile,db)){noteLoaded(activeFile); return;} // primary path failed (e.g. Vercel read-only FS) — fall back to /tmp, then memory-only
+function saveFileDB(db:DB){cache=db; if(memoryOnly) return; if(activeFile && tryWrite(activeFile,db)){noteLoaded(activeFile); return;} // primary path failed (e.g. Vercel read-only FS) — fall back to /tmp, then memory-only
  if(tryWrite(TMPFILE,db)){activeFile=TMPFILE; noteLoaded(TMPFILE); return;} memoryOnly=true; activeFile=null;}
-export function audit(actorId:string,action:string,detail:string){const db=getDB(); db.auditLogs.push({id:uid('aud_'),actorId,action,detail,createdAt:new Date().toISOString()}); saveDB(db);}
+
+// ---- Postgres store (Neon) ----
+// When DATABASE_URL is set, the whole DB document lives in a single-row table
+// `app_state` (id=1, doc jsonb). Every getDB() reads the current row (no
+// in-memory caching — that staleness hid admin changes from the public site),
+// and every saveDB() writes the whole document in one atomic upsert, so all
+// serverless instances/processes sharing the database see the same state.
+const DATABASE_URL=process.env.DATABASE_URL;
+let sql:NeonQueryFunction<false,false>|null=null;
+let pgInit:Promise<void>|null=null;
+function pg():NeonQueryFunction<false,false>{ if(!sql) sql=neon(DATABASE_URL as string); return sql; }
+function ensurePg():Promise<void>{
+ if(pgInit) return pgInit;
+ pgInit=(async()=>{
+  const q=pg();
+  const init=async()=>{
+   await q`CREATE TABLE IF NOT EXISTS app_state (id int PRIMARY KEY, doc jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
+   const rows=await q`SELECT id FROM app_state WHERE id=1`;
+   if(!rows||rows.length===0){
+    // ON CONFLICT DO NOTHING: if another instance seeds first, its row wins.
+    await q`INSERT INTO app_state (id,doc) VALUES (1,${JSON.stringify(seed())}::jsonb) ON CONFLICT (id) DO NOTHING`;
+   }
+  };
+  // Retry once: concurrent first-time inits on a fresh database can race
+  // CREATE TABLE in Postgres; by the retry the table exists and init is a no-op.
+  try{ await init(); }catch{ await new Promise(r=>setTimeout(r,250)); await init(); }
+ })();
+ // A failed init (e.g. transient network error) must not poison later calls.
+ pgInit.catch(()=>{pgInit=null;});
+ return pgInit;
+}
+export async function getDB():Promise<DB>{
+ if(DATABASE_URL){
+  await ensurePg();
+  const rows=await pg()`SELECT doc FROM app_state WHERE id=1`;
+  return rows[0].doc as DB;
+ }
+ return getFileDB();
+}
+export async function saveDB(db:DB):Promise<void>{
+ if(DATABASE_URL){
+  await ensurePg();
+  await pg()`INSERT INTO app_state (id,doc,updated_at) VALUES (1,${JSON.stringify(db)}::jsonb,now()) ON CONFLICT (id) DO UPDATE SET doc=EXCLUDED.doc, updated_at=now()`;
+  return;
+ }
+ saveFileDB(db);
+}
+export async function audit(actorId:string,action:string,detail:string){const db=await getDB(); db.auditLogs.push({id:uid('aud_'),actorId,action,detail,createdAt:new Date().toISOString()}); await saveDB(db);}
 export {uid};

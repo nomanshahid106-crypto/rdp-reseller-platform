@@ -31,7 +31,7 @@ export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
   const host=(d.host||d.ipAddress||d.rdpId||'').trim();
   if(!host) return NextResponse.json({error:'RDP ID (IP address / hostname) is required'},{status:400});
 
-  const db=getDB(); const o=db.orders.find(x=>x.id===id); if(!o) return NextResponse.json({error:'Not found'},{status:404});
+  const db=await getDB(); const o=db.orders.find(x=>x.id===id); if(!o) return NextResponse.json({error:'Not found'},{status:404});
   const pkg=db.packages.find(p=>p.id===o.packageId);
 
   const expiryIso=(()=>{ 
@@ -58,7 +58,7 @@ export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
   db.fulfilments=db.fulfilments.filter(x=>x.orderId!==id);
   db.fulfilments.push(f);
   o.fulfilmentStatus='Delivered'; o.expiryDate=f.expiryDate; o.updatedAt=new Date().toISOString();
-  saveDB(db); audit(a.id,'deliver',id);
+  await saveDB(db); await audit(a.id,'deliver',id);
   const cust=db.users.find(u=>u.id===o.userId); if(cust) await sendEmail('delivery',cust.email,{orderId:id});
   return NextResponse.json({ok:true});
 }
