@@ -85,7 +85,14 @@ export default async function Home() {
             </div>
             <Link href="/packages" className="btn-secondary">View all packages</Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">{pkgs.map(p => <PackageCard key={p.id} p={p} />)}</div>
+          {pkgs.length === 0 ? (
+            <div className="card p-10 sm:p-12 text-center">
+              <p className="text-ink font-semibold text-lg">No packages available yet</p>
+              <p className="text-slate-500 mt-2 leading-6">Please check back soon — new RDP packages are on the way.</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-6">{pkgs.map(p => <PackageCard key={p.id} p={p} />)}</div>
+          )}
         </div>
       </section>
 

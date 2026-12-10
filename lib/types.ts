@@ -13,4 +13,4 @@ export interface EmailLog{id:string;to:string;subject:string;template:string;bod
 export interface AuditLog{id:string;actorId:string;action:string;detail:string;createdAt:string}
 export interface SupportReq{id:string;userId?:string|null;name:string;email:string;subject:string;message:string;status:string;createdAt:string}
 export interface ResetToken{id:string;userId:string;token:string;expiresAt:string;used:boolean;createdAt:string}
-export interface DB{users:User[];packages:Pkg[];orders:Order[];payments:Payment[];suppliers:Supplier[];fulfilments:Fulfilment[];refunds:Refund[];emailLogs:EmailLog[];auditLogs:AuditLog[];supportRequests:SupportReq[];passwordResetTokens:ResetToken[]}
+export interface DB{meta?:{cleanSlate?:number};users:User[];packages:Pkg[];orders:Order[];payments:Payment[];suppliers:Supplier[];fulfilments:Fulfilment[];refunds:Refund[];emailLogs:EmailLog[];auditLogs:AuditLog[];supportRequests:SupportReq[];passwordResetTokens:ResetToken[]}

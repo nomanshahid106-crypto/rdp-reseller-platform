@@ -1,7 +1,7 @@
 
 import fs from 'fs'; import path from 'path'; import bcrypt from 'bcryptjs';
 import {neon, type NeonQueryFunction} from '@neondatabase/serverless';
-import type {DB} from './types'; import {encryptText,uid} from './crypto';
+import type {DB} from './types'; import {uid} from './crypto';
 const DIR=path.join(process.cwd(),'data'); const FILE=path.join(DIR,'db.json');
 const TMPDIR=path.join('/tmp','rdp-reseller-platform'); const TMPFILE=path.join(TMPDIR,'db.json');
 let cache:DB|null=null; let activeFile:string|null=FILE; let memoryOnly=false;
@@ -13,29 +13,23 @@ function mtimeOf(p:string):number{try{return fs.statSync(p).mtimeMs;}catch{retur
 // since this process loaded its in-memory cache.
 function freshestFile():{path:string,mtimeMs:number}|null{let best:{path:string,mtimeMs:number}|null=null; for(const p of [FILE,TMPFILE]){const m=mtimeOf(p); if(m>=0&&(!best||m>best.mtimeMs)) best={path:p,mtimeMs:m};} return best;}
 function noteLoaded(p:string){loadedFrom=p; loadedMtimeMs=mtimeOf(p); if(loadedMtimeMs>=0) activeFile=p;}
+// Clean-slate seed: ONLY the admin account exists. No demo customer, no demo
+// packages/suppliers/orders — the owner enters real data himself.
+const CLEAN_SLATE=1;
 function seed():DB{
  const now=new Date().toISOString();
  const admin={id:'user_admin',name:'Admin',email:'admin@rdp.local',passwordHash:bcrypt.hashSync('Admin@12345',10),role:'admin' as const,status:'active' as const,emailVerified:true,createdAt:now,updatedAt:now};
- const demo={id:'user_demo',name:'Demo Customer',email:'demo@rdp.local',passwordHash:bcrypt.hashSync('Demo@12345',10),role:'customer' as const,status:'active' as const,emailVerified:true,createdAt:now,updatedAt:now};
- const pkgs=[
-  ['pkg1','Starter RDP — US','Demo package. Entry Windows RDP for everyday tasks.','United States','Windows Server 2022','2 GB','2 vCPU','40 GB SSD',30,11.99],
-  ['pkg2','Standard RDP — US','Demo package. More RAM for multitasking.','United States','Windows Server 2022','4 GB','2 vCPU','60 GB SSD',30,19.99],
-  ['pkg3','Performance RDP — Germany','Demo package. EU location, higher performance.','Germany','Windows Server 2022','8 GB','4 vCPU','100 GB SSD',30,34.99],
-  ['pkg4','Pro RDP — UK','Demo package. UK location for business use.','United Kingdom','Windows 11 Pro','8 GB','4 vCPU','120 GB SSD',30,39.99],
-  ['pkg5','Budget RDP — Netherlands','Demo package. Affordable EU RDP.','Netherlands','Windows Server 2019','1 GB','1 vCPU','30 GB SSD',30,8.99],
-  ['pkg6','Premium RDP — Singapore','Demo package. Asia location, premium specs.','Singapore','Windows Server 2022','16 GB','6 vCPU','200 GB SSD',30,59.99],
- ].map(a=>({id:a[0] as string,name:a[1] as string,description:a[2] as string,location:a[3] as string,os:a[4] as string,ram:a[5] as string,cpu:a[6] as string,storage:a[7] as string,durationDays:a[8] as number,priceUSD:a[9] as number,isActive:true,isDemo:true,createdAt:now,updatedAt:now}));
- const sup=[{id:'sup1',name:'Demo Supplier A',website:'https://example.com',contact:'sales@example.com',notes:'Demo supplier — replace with real supplier',createdAt:now},{id:'sup2',name:'Demo Supplier B',website:'https://example.org',contact:'support@example.org',notes:'Demo supplier B',createdAt:now}];
- const exp=new Date(Date.now()+25*864e5).toISOString();
- const orders=[
-  {id:'ORD-DEMO-001',userId:demo.id,packageId:'pkg1',amountUSD:11.99,paymentStatus:'Payment Verified' as const,fulfilmentStatus:'Delivered' as const,createdAt:now,updatedAt:now,expiryDate:exp},
-  {id:'ORD-DEMO-002',userId:demo.id,packageId:'pkg2',amountUSD:19.99,paymentStatus:'Payment Verified' as const,fulfilmentStatus:'Processing' as const,createdAt:now,updatedAt:now,expiryDate:null},
-  {id:'ORD-DEMO-003',userId:demo.id,packageId:'pkg3',amountUSD:34.99,paymentStatus:'Payment Verified' as const,fulfilmentStatus:'Delayed' as const,createdAt:now,updatedAt:now,expiryDate:null},
-  {id:'ORD-DEMO-004',userId:demo.id,packageId:'pkg1',amountUSD:11.99,paymentStatus:'Awaiting Payment' as const,fulfilmentStatus:'Pending' as const,createdAt:now,updatedAt:now,expiryDate:null},
- ];
- const payments=[{id:'pay1',orderId:'ORD-DEMO-001',userId:demo.id,provider:'sandbox',transactionId:'sandbox_demo_txn_001',amount:11.99,currency:'USD',status:'Payment Verified',gatewayFee:0.66,createdAt:now},{id:'pay2',orderId:'ORD-DEMO-002',userId:demo.id,provider:'sandbox',transactionId:'sandbox_demo_txn_002',amount:19.99,currency:'USD',status:'Payment Verified',gatewayFee:0.90,createdAt:now},{id:'pay3',orderId:'ORD-DEMO-003',userId:demo.id,provider:'sandbox',transactionId:'sandbox_demo_txn_003',amount:34.99,currency:'USD',status:'Payment Verified',gatewayFee:1.35,createdAt:now}];
- const ful=[{id:'ful1',orderId:'ORD-DEMO-001',supplierId:'sup1',supplierName:'Demo Supplier A',supplierOrderRef:'SUP-DEMO-001',host:'203.0.113.10',username:'Administrator',passwordEnc:encryptText('DemoRDP@123'),port:3389,location:'United States',os:'Windows Server 2022',supplierCostUSD:7.20,expiryDate:exp,internalNotes:'Demo fulfilment (TEST-NET IP)',deliveredAt:now,deliveredBy:admin.id,createdAt:now}];
- return {users:[admin,demo],packages:pkgs,orders,payments,suppliers:sup,fulfilments:ful,refunds:[],emailLogs:[],auditLogs:[],supportRequests:[],passwordResetTokens:[]};
+ return {meta:{cleanSlate:CLEAN_SLATE},users:[admin],packages:[],orders:[],payments:[],suppliers:[],fulfilments:[],refunds:[],emailLogs:[],auditLogs:[{id:uid('aud_'),actorId:admin.id,action:'clean_slate_reset',detail:'Database initialised as a clean slate (all demo data removed).',createdAt:now}],supportRequests:[],passwordResetTokens:[]};
+}
+// One-time reset guard: documents stored before the demo data was removed do
+// not carry meta.cleanSlate. The first load that sees such a document must
+// replace it wholesale with the clean seed and persist the replacement, so an
+// already-seeded live database is wiped exactly once. Documents created after
+// the reset carry the marker forward through every saveDB (the whole document
+// is written each time), so later loads pass through untouched.
+function applyCleanSlate(db:DB):{db:DB,reset:boolean}{
+ if(db&&db.meta&&db.meta.cleanSlate===CLEAN_SLATE) return {db,reset:false};
+ return {db:seed(),reset:true};
 }
 // ---- File store (local dev fallback, used only when DATABASE_URL is unset) ----
 function getFileDB():DB{
@@ -43,7 +37,7 @@ function getFileDB():DB{
   const fresh=freshestFile();
   if(fresh&&(cache===null||fresh.path!==loadedFrom||fresh.mtimeMs!==loadedMtimeMs)){
    const disk=tryRead(fresh.path);
-   if(disk){cache=disk; noteLoaded(fresh.path); return cache;}
+   if(disk){const r=applyCleanSlate(disk); cache=r.db; if(r.reset){saveFileDB(cache);}else{noteLoaded(fresh.path);} return cache;}
   }
  }
  if(cache) return cache;
@@ -86,7 +80,9 @@ export async function getDB():Promise<DB>{
  if(DATABASE_URL){
   await ensurePg();
   const rows=await pg()`SELECT doc FROM app_state WHERE id=1`;
-  return rows[0].doc as DB;
+  const r=applyCleanSlate(rows[0].doc as DB);
+  if(r.reset){ await saveDB(r.db); }
+  return r.db;
  }
  return getFileDB();
 }

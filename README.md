@@ -7,12 +7,11 @@ npm install
 cp .env.example .env.local  (set JWT_SECRET and a 64-char hex ENCRYPTION_KEY)
 npm run dev   -> http://localhost:3000
 npm run build
-## Demo logins
+## Login
 Admin: admin@rdp.local / Admin@12345
-Customer: demo@rdp.local / Demo@12345
+The database starts empty otherwise: no demo customers, packages, suppliers or orders are seeded. Customers create their own accounts via Register; packages and suppliers are added from the admin panel.
 ## Sandbox payments
 Gateway: SANDBOX only by default. Success card: 4242 4242 4242 4242. Decline: 4000 0000 0000 0002. Card numbers never stored. Fee assumption: 3% + $0.30 (configurable GATEWAY_FEE_PERCENT / GATEWAY_FEE_FIXED) — this is an assumption, NOT a confirmed Safepay or Opayo tariff.
-Profit example: $11.99 - $7.20 supplier - $0.66 fee = $4.13 (seeded delivered order ORD-DEMO-001).
 ## Payment gateways — IMPORTANT
 Safepay / SagePay (Opayo) eligibility for a Pakistan-based merchant and for RDP/VPS resale is NOT confirmed. Do not enable live payments until the owner provides approved merchant credentials and confirms eligibility. Stripe/Safepay/Opayo adapters in lib/payments/stubs.ts throw "not configured" — no fake live success.
 ## Email
@@ -26,7 +25,7 @@ To set up Neon:
 1. Create a project at https://console.neon.tech (free tier is fine).
 2. In the project dashboard, copy the **pooled** connection string (the host contains `-pooler`).
 3. Set it as `DATABASE_URL` in `.env.local` (local) and in the Vercel project's Environment Variables (production).
-4. Redeploy. On the first request the app auto-creates the `app_state` table and seeds the demo data — no manual migration step.
+4. Redeploy. On the first request the app auto-creates the `app_state` table and seeds the database (admin account only — everything else starts empty) — no manual migration step.
 
 docker-compose.yml still provides a plain local Postgres for anyone who wants to run the SQL locally.
 ## Architecture
