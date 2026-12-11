@@ -13,6 +13,8 @@ export default function Page() {
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [lastState, setLastState] = useState('');
+  const [checkAgain, setCheckAgain] = useState(false);
   const pollRef = useRef(0);
 
   useEffect(() => {
@@ -30,9 +32,10 @@ export default function Page() {
 
   // Returning from Safepay hosted checkout: poll our server, which verifies
   // the tracker state with Safepay (the redirect alone never marks paid).
-  useEffect(() => {
-    if (!search.get('returned') || gateway !== 'safepay' || ok) return;
+  const runConfirmPoll = () => {
     setConfirming(true);
+    setCheckAgain(false);
+    setMsg('');
     let tries = 0;
     const tick = async () => {
       tries += 1;
@@ -42,16 +45,30 @@ export default function Page() {
           body: JSON.stringify({ orderId }),
         });
         const d = await r.json();
+        if (d.state) setLastState(d.state);
         if (d.paid) { setOk(true); setMsg(d.message); setConfirming(false); return; }
-      } catch { /* keep polling */ }
+        if (d.state === 'CONFIRM_REJECTED') {
+          setConfirming(false);
+          setCheckAgain(true);
+          setMsg(`Safepay reports this payment as completed, but we could not match it to your order (${d.error || 'verification failed'}). Please contact support with your order ID — do not pay again.`);
+          return;
+        }
+      } catch { setLastState('CHECK_FAILED'); }
       if (tries < 10) { pollRef.current = window.setTimeout(tick, 3000); }
       else {
         setConfirming(false);
-        setMsg('We are still confirming your payment with Safepay. This can take a minute — please check My Orders shortly; do not pay again.');
+        setCheckAgain(true);
+        setMsg('We could not confirm your payment with Safepay yet. If you completed the payment, please wait a minute and tap "Check payment status again" — do not pay again. You can also open this order from My Orders, which re-checks automatically.');
       }
     };
     tick();
+  };
+
+  useEffect(() => {
+    if (!search.get('returned') || gateway !== 'safepay' || ok) return;
+    runConfirmPoll();
     return () => window.clearTimeout(pollRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, gateway, ok, orderId]);
 
   async function paySandbox(e: any) {
@@ -98,13 +115,24 @@ export default function Page() {
         )}
 
         {confirming && !ok && (
-          <p className="text-slate-600 text-sm mt-6">Confirming your payment with Safepay… please wait, do not close this page.</p>
+          <p className="text-slate-600 text-sm mt-6">Confirming your payment with Safepay… please wait, do not close this page.{lastState && lastState !== 'TRACKER_ENDED' ? ` (Safepay status: ${lastState})` : ''}</p>
+        )}
+
+        {!ok && !confirming && checkAgain && gateway === 'safepay' && (
+          <button onClick={runConfirmPoll} className="btn-primary w-full mt-6">
+            Check payment status again
+          </button>
         )}
 
         {!ok && !confirming && gateway === 'safepay' && (
-          <button onClick={paySafepay} disabled={busy} className="btn-primary w-full mt-6 disabled:opacity-60">
-            {busy ? 'Redirecting to Safepay…' : `Pay${amount !== null ? ` $${amount.toFixed(2)}` : ''} with Safepay`}
-          </button>
+          <>
+            {checkAgain && (
+              <p className="text-amber-600 text-sm mt-4">Only pay again if you did not complete the payment on Safepay.</p>
+            )}
+            <button onClick={paySafepay} disabled={busy} className={`${checkAgain ? 'btn-secondary' : 'btn-primary'} w-full mt-3 disabled:opacity-60`}>
+              {busy ? 'Redirecting to Safepay…' : `Pay${amount !== null ? ` $${amount.toFixed(2)}` : ''} with Safepay`}
+            </button>
+          </>
         )}
         {!ok && !confirming && gateway !== null && gateway !== 'safepay' && (
           <form onSubmit={paySandbox} className="space-y-4 mt-6">

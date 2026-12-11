@@ -1,6 +1,7 @@
 import { getDB, saveDB, audit } from '@/lib/db';
 import { sendEmail } from '@/lib/email';
 import { calcFee } from './types';
+import { SafepayGateway, safepayConfigured } from './safepay';
 
 // Single idempotent confirmation path for Safepay payments, used by BOTH the
 // payment.succeeded webhook and the server-side tracker status fetch on return.
@@ -26,12 +27,16 @@ export async function confirmSafepayPayment(args: {
   }
 
   // Amount integrity: what Safepay charged must match the order total.
+  // Compare in minor units, but tolerate Safepay reporting major units
+  // (9.99 instead of 999) — either denomination of the same total matches.
   const expectedMinor = Math.round(order.amountUSD * 100);
-  if (args.amountMinor !== undefined && args.amountMinor !== expectedMinor) {
+  if (args.amountMinor !== undefined
+    && args.amountMinor !== expectedMinor
+    && Math.round(args.amountMinor * 100) !== expectedMinor) {
     await audit('system', 'safepay_amount_mismatch', `order ${order.id} tracker ${args.tracker}: expected ${expectedMinor} got ${args.amountMinor} via ${args.source}`);
     return { ok: false, error: 'Amount mismatch' };
   }
-  if (args.currency !== undefined && args.currency !== 'USD') {
+  if (args.currency !== undefined && args.currency.toUpperCase() !== 'USD') {
     await audit('system', 'safepay_currency_mismatch', `order ${order.id} tracker ${args.tracker}: currency ${args.currency} via ${args.source}`);
     return { ok: false, error: 'Currency mismatch' };
   }
@@ -54,4 +59,44 @@ export async function confirmSafepayPayment(args: {
     await sendEmail('orderProcessing', user.email, { orderId: order.id });
   }
   return { ok: true };
+}
+
+// Re-check a pending Safepay order against Safepay's tracker state and
+// confirm it if paid. Used by the pay-page return poll AND whenever the
+// customer/admin opens the order detail, so confirmation does not depend
+// on the webhook firing (the dashboard endpoint may have no events).
+// Returns a clear status the UI can show instead of polling forever.
+export async function recheckSafepayOrder(orderId: string): Promise<{
+  paid: boolean;
+  state: string;
+  error?: string;
+}> {
+  const db = await getDB();
+  const order = db.orders.find((o) => o.id === orderId);
+  if (!order) return { paid: false, state: 'ORDER_NOT_FOUND' };
+  if (order.paymentStatus === 'Payment Verified') return { paid: true, state: 'TRACKER_ENDED' };
+  const pending = [...db.payments].reverse().find((p) => p.orderId === order.id && p.provider === 'safepay');
+  if (!pending) return { paid: false, state: 'NO_TRACKER' };
+  if (!safepayConfigured()) return { paid: false, state: 'CHECK_FAILED', error: 'Safepay not configured' };
+
+  let status;
+  try {
+    status = await new SafepayGateway().fetchTracker(pending.transactionId);
+  } catch (e: any) {
+    await audit('system', 'safepay_check_failed', `order ${order.id} tracker ${pending.transactionId}: ${e.message}`);
+    return { paid: false, state: 'CHECK_FAILED', error: e.message };
+  }
+  if (!status.paid) return { paid: false, state: status.state || 'UNKNOWN' };
+
+  const res = await confirmSafepayPayment({
+    tracker: pending.transactionId,
+    amountMinor: status.amountMinor,
+    currency: status.currency,
+    source: 'status-fetch',
+  });
+  if (!res.ok) {
+    await audit('system', 'safepay_confirm_rejected', `order ${order.id} tracker ${pending.transactionId}: ${res.error}`);
+    return { paid: false, state: 'CONFIRM_REJECTED', error: res.error };
+  }
+  return { paid: true, state: 'TRACKER_ENDED' };
 }

@@ -94,16 +94,37 @@ export class SafepayGateway {
   }
 
   // Server-side status fetch: state TRACKER_ENDED means the payment completed.
+  // Response shape differs across Safepay doc versions: Express Checkout docs
+  // show data.tracker.{state,purchase_totals}, Fetch Tracker docs show the
+  // tracker directly on data.{state,purchase_totals}. Parse BOTH — reading
+  // only data.tracker made a paid tracker look stateless, so confirmation
+  // never completed (live bug, order stuck on "Confirming your payment").
   async fetchTracker(tracker: string) {
     const cfg = safepayConfig();
-    const res = await sfpyFetch(cfg, `/reporter/api/v1/payments/${encodeURIComponent(tracker)}`, { method: 'GET' });
-    const t = res?.data?.tracker || {};
+    let res: any;
+    try {
+      res = await sfpyFetch(cfg, `/reporter/api/v1/payments/${encodeURIComponent(tracker)}`, { method: 'GET' });
+    } catch (e1) {
+      // Payments 2.0 reporter (v2) as fallback if v1 is unavailable.
+      try {
+        res = await sfpyFetch(cfg, `/reporter/api/v2/payments/${encodeURIComponent(tracker)}`, { method: 'GET' });
+      } catch {
+        throw e1;
+      }
+    }
+    const t = res?.data?.tracker || res?.data || {};
     const quote = t.purchase_totals?.quote_amount || {};
+    const rawAmount = quote.amount;
+    const amountMinor = typeof rawAmount === 'number'
+      ? rawAmount
+      : (typeof rawAmount === 'string' && rawAmount.trim() !== '' && !Number.isNaN(Number(rawAmount))
+        ? Number(rawAmount)
+        : undefined);
     return {
       tracker: t.token || tracker,
       state: t.state as string | undefined,
       paid: t.state === 'TRACKER_ENDED',
-      amountMinor: typeof quote.amount === 'number' ? quote.amount : undefined,
+      amountMinor,
       currency: quote.currency as string | undefined,
       raw: res,
     };
