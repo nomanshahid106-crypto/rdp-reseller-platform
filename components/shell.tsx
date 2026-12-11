@@ -132,12 +132,14 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
       <div className="lg:pl-[264px] flex flex-col min-h-screen">
         {/* Topbar */}
         <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-line shadow-[0_1px_3px_rgba(18,40,63,0.05)] h-16 flex items-stretch">
-          <button className="lg:hidden px-4 text-ink flex items-center" onClick={() => setMobileOpen(true)} aria-label="Open menu">{Icons.menu}</button>
-          <div className="ml-auto flex items-stretch">
-            <div className="relative flex items-stretch" ref={userRef}>
-              <button onClick={() => setUserOpen(o => !o)} className="flex items-center gap-2.5 px-4 sm:px-5 border-l border-[#e6ebf2] text-ink hover:bg-slate-50">
-                <span className="text-navy">{Icons.user}</span>
-                <span className="text-[15px] max-w-[140px] truncate">{userName || 'Account'}</span>
+          <button className="lg:hidden px-3.5 sm:px-4 text-ink flex items-center shrink-0" onClick={() => setMobileOpen(true)} aria-label="Open menu">{Icons.menu}</button>
+          {/* Brand in topbar on mobile (sidebar brand is off-canvas below lg) */}
+          <Link href="/" className="lg:hidden flex items-center shrink-0 whitespace-nowrap text-[17px] sm:text-[19px] font-extrabold tracking-wide text-navy" aria-label="RDP Reseller home">RDP<span className="text-brand">RESELLER</span></Link>
+          <div className="ml-auto flex items-stretch min-w-0">
+            <div className="relative flex items-stretch min-w-0" ref={userRef}>
+              <button onClick={() => setUserOpen(o => !o)} className="flex items-center gap-2.5 px-3.5 sm:px-5 border-l border-[#e6ebf2] text-ink hover:bg-slate-50 min-w-0">
+                <span className="text-navy shrink-0">{Icons.user}</span>
+                <span className="text-[15px] max-w-[72px] sm:max-w-[140px] truncate">{userName || 'Account'}</span>
                 <span className={`text-slate-400 text-sm transition-transform ${userOpen ? 'rotate-180' : ''}`}>⌄</span>
               </button>
               {userOpen && (
@@ -147,7 +149,7 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
                 </div>
               )}
             </div>
-            <button className="flex items-center px-4 sm:px-5 border-l border-[#e6ebf2] text-navy hover:bg-slate-50" aria-label="Notifications" title="Notifications">{Icons.bell}</button>
+            <button className="flex items-center px-3.5 sm:px-5 border-l border-[#e6ebf2] text-navy hover:bg-slate-50 shrink-0" aria-label="Notifications" title="Notifications">{Icons.bell}</button>
           </div>
         </header>
 
