@@ -33,7 +33,7 @@ export const Icons = {
 
 /* ---------------- Nav model ---------------- */
 export type NavChild = { label: string; href?: string; action?: () => void };
-export type NavItem = { label: string; icon: ReactNode; href?: string; children?: NavChild[] };
+export type NavItem = { label: string; icon: ReactNode; href?: string; children?: NavChild[]; badge?: number };
 
 function isActive(pathname: string, href?: string) {
   if (!href) return false;
@@ -93,7 +93,10 @@ export function ShellFrame({ nav, userName, onLogout, profileHref, children }: {
               return (
                 <Link key={item.label} href={item.href!} className={linkCls(active)}>
                   {active && <span className="absolute left-0 top-0 bottom-0 w-[3.5px] bg-brand-light rounded-r" aria-hidden="true" />}
-                  {item.icon}<span>{item.label}</span>
+                  {item.icon}<span className="flex-1">{item.label}</span>
+                  {!!item.badge && item.badge > 0 && (
+                    <span className="ml-auto min-w-[22px] text-center px-1.5 py-[1px] rounded-full bg-brand text-white text-[12px] font-semibold leading-5">{item.badge}</span>
+                  )}
                 </Link>
               );
             }

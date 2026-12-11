@@ -24,8 +24,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     },
     {
       label: 'Support', icon: Icons.help, children: [
-        { label: 'New Request', href: '/dashboard/support' },
-        { label: 'My Requests', href: '/dashboard/support' },
+        { label: 'My Tickets', href: '/dashboard/support' },
+        { label: 'New Complaint', href: '/dashboard/support/new' },
       ],
     },
     {

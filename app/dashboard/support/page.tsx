@@ -1,4 +1,56 @@
-"use client"; import {useState,useEffect} from 'react'; import {PageHeader} from '@/components/shell'; import StatusBadge from '@/components/StatusBadge'; export default function Page(){const [f,setF]=useState({name:'',email:'',subject:'Support',message:''}); const [list,setList]=useState<any[]>([]); useEffect(()=>{fetch('/api/auth/me').then(r=>r.json()).then(d=>{if(d.user) setF(s=>({...s,name:d.user.name,email:d.user.email}))}); fetch('/api/support').then(r=>r.json()).then(d=>setList(d.requests||[]))},[]); async function s(e:any){e.preventDefault(); await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)}); alert('Support request saved');} return <div><PageHeader title="Support"/>
- <div className="card p-6 sm:p-7 max-w-2xl"><h2 className="text-ink font-semibold text-lg">New Request</h2><form onSubmit={s} className="space-y-4 mt-5"><div><label className="block text-sm font-medium text-ink mb-1.5">Subject</label><input placeholder="Subject" className="input" onChange={e=>setF({...f,subject:e.target.value})}/></div><div><label className="block text-sm font-medium text-ink mb-1.5">Message</label><textarea placeholder="How can we help?" className="input" rows={5} onChange={e=>setF({...f,message:e.target.value})}/></div><button className="btn-primary w-full">Request Support</button></form></div>
- <h2 className="text-[21px] font-light text-ink mt-10 mb-4">My Requests</h2>
- <div className="card overflow-hidden max-w-2xl">{list.length===0?<p className="px-6 py-10 text-center italic text-[#8496ab] text-sm">No data found</p>:<div className="divide-y divide-[#eef2f7]">{list.map((r:any)=><div key={r.id} className="px-6 py-4 flex items-center justify-between gap-3 flex-wrap"><span className="text-slate-600 text-[15px]">{r.subject}</span><StatusBadge s={r.status}/></div>)}</div>}</div></div>}
+"use client";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { PageHeader, EmptyState } from '@/components/shell';
+import { TicketStatusBadge, PriorityBadge, UnreadDot, fmtDateTime } from '@/components/tickets';
+
+export default function Page() {
+  const [tickets, setTickets] = useState<any[] | null>(null);
+  useEffect(() => {
+    fetch('/api/tickets').then(r => r.json()).then(d => setTickets(d.tickets || [])).catch(() => setTickets([]));
+  }, []);
+
+  return (
+    <div>
+      <PageHeader title="Support Tickets" actionLabel="New Complaint" actionHref="/dashboard/support/new" />
+      {tickets === null ? (
+        <div className="card px-6 py-14 text-center text-slate-500">Loading…</div>
+      ) : tickets.length === 0 ? (
+        <EmptyState
+          title="No tickets yet"
+          subtext="Have a problem with your RDP, a payment, or your account? Open a complaint and our team will reply here."
+          ctaLabel="New Complaint"
+          ctaHref="/dashboard/support/new"
+        />
+      ) : (
+        <div className="card overflow-hidden">
+          <table className="data-table">
+            <thead>
+              <tr><th>Ticket</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Last Updated</th><th></th></tr>
+            </thead>
+            <tbody>
+              {tickets.map(t => (
+                <tr key={t.id}>
+                  <td data-label="Ticket" className="font-mono text-[13px] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2">{t.unread && <UnreadDot />}{t.id}</span>
+                  </td>
+                  <td data-label="Subject">
+                    <Link href={`/dashboard/support/${t.id}`} className={`text-brand hover:underline break-words ${t.unread ? 'font-semibold' : 'font-medium'}`}>{t.subject}</Link>
+                  </td>
+                  <td data-label="Category">{t.category}</td>
+                  <td data-label="Priority"><PriorityBadge p={t.priority} /></td>
+                  <td data-label="Status"><TicketStatusBadge s={t.status} /></td>
+                  <td data-label="Last Updated" className="whitespace-nowrap">{fmtDateTime(t.updatedAt)}</td>
+                  <td data-label="Action"><Link className="text-brand font-medium hover:underline" href={`/dashboard/support/${t.id}`}>Open</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="px-5 py-4 border-t border-[#eef2f7] text-sm text-slate-500">
+            {tickets.length} ticket{tickets.length === 1 ? '' : 's'} found
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

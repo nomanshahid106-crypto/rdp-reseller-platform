@@ -1,4 +1,3 @@
-
 export type Role='customer'|'admin';
 export interface User{id:string;name:string;email:string;passwordHash:string;role:Role;status:'active'|'suspended';emailVerified:boolean;createdAt:string;updatedAt:string}
 export interface Pkg{id:string;name:string;description?:string;location:string;os:string;ram:string;cpu:string;storage:string;durationDays:number;priceUSD:number;isActive:boolean;isDemo:boolean;createdAt:string;updatedAt:string}
@@ -13,4 +12,12 @@ export interface EmailLog{id:string;to:string;subject:string;template:string;bod
 export interface AuditLog{id:string;actorId:string;action:string;detail:string;createdAt:string}
 export interface SupportReq{id:string;userId?:string|null;name:string;email:string;subject:string;message:string;status:string;createdAt:string}
 export interface ResetToken{id:string;userId:string;token:string;expiresAt:string;used:boolean;createdAt:string}
-export interface DB{meta?:{cleanSlate?:number};users:User[];packages:Pkg[];orders:Order[];payments:Payment[];suppliers:Supplier[];fulfilments:Fulfilment[];refunds:Refund[];emailLogs:EmailLog[];auditLogs:AuditLog[];supportRequests:SupportReq[];passwordResetTokens:ResetToken[]}
+// Support tickets (complaints). Collections were added after launch, so a
+// stored document may not have them yet — lib/db.ts normalises missing
+// collections to [] on every load/save.
+export type TicketStatus='Open'|'In Progress'|'Resolved'|'Closed';
+export type TicketCategory='RDP Not Working'|'Payment Issue'|'Billing'|'Account'|'Other';
+export type TicketPriority='Low'|'Normal'|'High';
+export interface Ticket{id:string;customerId:string;subject:string;category:TicketCategory;priority:TicketPriority;relatedOrderId?:string|null;status:TicketStatus;lastReplyBy:'customer'|'admin';customerUnread:boolean;adminUnread:boolean;createdAt:string;updatedAt:string}
+export interface TicketMessage{id:string;ticketId:string;authorId:string;authorRole:'customer'|'admin';body:string;createdAt:string}
+export interface DB{meta?:{cleanSlate?:number};users:User[];packages:Pkg[];orders:Order[];payments:Payment[];suppliers:Supplier[];fulfilments:Fulfilment[];refunds:Refund[];emailLogs:EmailLog[];auditLogs:AuditLog[];supportRequests:SupportReq[];passwordResetTokens:ResetToken[];tickets:Ticket[];ticketMessages:TicketMessage[]}

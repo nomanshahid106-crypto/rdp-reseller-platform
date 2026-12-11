@@ -19,7 +19,7 @@ const CLEAN_SLATE=1;
 function seed():DB{
  const now=new Date().toISOString();
  const admin={id:'user_admin',name:'Admin',email:'admin@rdp.local',passwordHash:bcrypt.hashSync('Admin@12345',10),role:'admin' as const,status:'active' as const,emailVerified:true,createdAt:now,updatedAt:now};
- return {meta:{cleanSlate:CLEAN_SLATE},users:[admin],packages:[],orders:[],payments:[],suppliers:[],fulfilments:[],refunds:[],emailLogs:[],auditLogs:[{id:uid('aud_'),actorId:admin.id,action:'clean_slate_reset',detail:'Database initialised as a clean slate (all demo data removed).',createdAt:now}],supportRequests:[],passwordResetTokens:[]};
+ return {meta:{cleanSlate:CLEAN_SLATE},users:[admin],packages:[],orders:[],payments:[],suppliers:[],fulfilments:[],refunds:[],emailLogs:[],auditLogs:[{id:uid('aud_'),actorId:admin.id,action:'clean_slate_reset',detail:'Database initialised as a clean slate (all demo data removed).',createdAt:now}],supportRequests:[],passwordResetTokens:[],tickets:[],ticketMessages:[]};
 }
 // One-time reset guard: documents stored before the demo data was removed do
 // not carry meta.cleanSlate. The first load that sees such a document must
@@ -31,13 +31,21 @@ function applyCleanSlate(db:DB):{db:DB,reset:boolean}{
  if(db&&db.meta&&db.meta.cleanSlate===CLEAN_SLATE) return {db,reset:false};
  return {db:seed(),reset:true};
 }
+// Collections added after launch (support tickets) may be missing from an
+// already-stored live document. Default them to [] on load and on save so
+// existing data is untouched and the new collections are carried forward.
+function normalize(db:DB):DB{
+ if(!Array.isArray(db.tickets)) db.tickets=[];
+ if(!Array.isArray(db.ticketMessages)) db.ticketMessages=[];
+ return db;
+}
 // ---- File store (local dev fallback, used only when DATABASE_URL is unset) ----
 function getFileDB():DB{
  if(!memoryOnly){
   const fresh=freshestFile();
   if(fresh&&(cache===null||fresh.path!==loadedFrom||fresh.mtimeMs!==loadedMtimeMs)){
    const disk=tryRead(fresh.path);
-   if(disk){const r=applyCleanSlate(disk); cache=r.db; if(r.reset){saveFileDB(cache);}else{noteLoaded(fresh.path);} return cache;}
+   if(disk){const r=applyCleanSlate(disk); cache=normalize(r.db); if(r.reset){saveFileDB(cache);}else{noteLoaded(fresh.path);} return cache;}
   }
  }
  if(cache) return cache;
@@ -80,13 +88,14 @@ export async function getDB():Promise<DB>{
  if(DATABASE_URL){
   await ensurePg();
   const rows=await pg()`SELECT doc FROM app_state WHERE id=1`;
-  const r=applyCleanSlate(rows[0].doc as DB);
+  const r=applyCleanSlate(rows[0].doc as DB); normalize(r.db);
   if(r.reset){ await saveDB(r.db); }
   return r.db;
  }
  return getFileDB();
 }
 export async function saveDB(db:DB):Promise<void>{
+ normalize(db);
  if(DATABASE_URL){
   await ensurePg();
   await pg()`INSERT INTO app_state (id,doc,updated_at) VALUES (1,${JSON.stringify(db)}::jsonb,now()) ON CONFLICT (id) DO UPDATE SET doc=EXCLUDED.doc, updated_at=now()`;
