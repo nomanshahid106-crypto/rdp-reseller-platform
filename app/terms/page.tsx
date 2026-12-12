@@ -15,7 +15,7 @@ export default function Page() {
     >
       <h2 id="orders-and-delivery">Orders &amp; delivery</h2>
       <p>
-        Orders are fulfilled manually after verified payment. Estimated delivery is 10–15 minutes
+        Orders are fulfilled manually after verified payment. Estimated delivery is 30 minutes to 1 hour
         but is not a guarantee.
       </p>
 

@@ -66,7 +66,7 @@ export function FaqList({ faqs }: { faqs: [string, string][] }) {
 
 const AUTH_BULLETS = [
   'Credentials stored encrypted — shown only in your account',
-  'Manual fulfilment, estimated 10–15 minutes after verified payment',
+  'Manual fulfilment, estimated 30 minutes to 1 hour after verified payment',
   'Track every order from Processing to Active in your dashboard',
 ];
 
@@ -84,7 +84,7 @@ export function AuthShell({ title, sub, children, footer }: {
           <div className="relative p-10 xl:p-12 flex flex-col h-full">
             <Logo />
             <h2 className="text-[32px] leading-[1.18] font-extrabold text-white tracking-[-0.02em] mt-12">
-              Your Windows RDP,<br />ready in <span className="text-brand-light">minutes</span>.
+              Your Windows RDP,<br />ready within <span className="text-brand-light">1 hour</span>.
             </h2>
             <p className="text-[#b9c9da] leading-7 mt-4 max-w-sm">
               Order a package, pay through a verified checkout, and receive your connection details securely in your account.

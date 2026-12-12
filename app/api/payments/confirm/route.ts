@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
   const res = await recheckSafepayOrder(o.id);
   if (res.paid) {
-    return NextResponse.json({ ok: true, paid: true, state: res.state, message: 'Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 10–15 minutes.' });
+    return NextResponse.json({ ok: true, paid: true, state: res.state, message: 'Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 30 minutes to 1 hour.' });
   }
   return NextResponse.json({ ok: true, paid: false, state: res.state, error: res.error });
 }

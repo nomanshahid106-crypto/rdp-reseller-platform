@@ -74,7 +74,7 @@ export default function PackageCard({ p, featured = false }: { p: any; featured?
           Buy Now
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
         </Link>
-        <p className="text-center text-[12.5px] text-slate-400 mt-3.5">Estimated delivery 10–15 min after verified payment</p>
+        <p className="text-center text-[12.5px] text-slate-400 mt-3.5">Estimated delivery 30 min – 1 hour after verified payment</p>
       </div>
     </div>
   );

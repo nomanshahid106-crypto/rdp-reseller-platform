@@ -5,7 +5,7 @@ const templates:Record<string,(d:any)=>{subject:string;body:string}>={
  verification:d=>({subject:'Verify your email',body:`Hello ${d.name}, verify your email with token: ${d.token} (dev: also logged).`}),
  passwordReset:d=>({subject:'Password reset',body:`Reset your password: ${process.env.NEXT_PUBLIC_APP_URL||'http://localhost:3000'}/reset-password?token=${d.token}`}),
  paymentConfirmation:d=>({subject:'Payment confirmed',body:`Payment confirmed for order ${d.orderId}. Amount $${d.amount}.`}),
- orderProcessing:d=>({subject:'Your RDP is being prepared',body:`Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 10–15 minutes. Order ${d.orderId}.`}),
+ orderProcessing:d=>({subject:'Your RDP is being prepared',body:`Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 30 minutes to 1 hour. Order ${d.orderId}.`}),
  delayed:d=>({subject:'Your RDP order is delayed',body:`Your RDP is taking longer than expected. Our team is working on your order. Thank you for your patience. Order ${d.orderId}.`}),
  delivery:d=>({subject:'Your RDP has been delivered',body:`Your RDP order has been delivered successfully. Please log in to your account to view your RDP connection details. Order ${d.orderId}.`}),
  failure:d=>({subject:'Order update — action needed',body:`Your order ${d.orderId} could not be completed. Please contact support.`}),

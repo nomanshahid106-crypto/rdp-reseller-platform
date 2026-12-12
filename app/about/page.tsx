@@ -11,7 +11,7 @@ const PRINCIPLES: [string, string][] = [
 
 const FLOW: [string, string][] = [
   ['You order & pay', 'Pick a package and complete checkout. Your order is only accepted once the payment is verified on our server — never on a screenshot or a browser redirect.'],
-  ['We purchase your RDP', 'Our team buys the matching server from a third-party supplier and checks it before delivery. This manual step is why delivery is estimated at 10–15 minutes.'],
+  ['We purchase your RDP', 'Our team buys the matching server from a third-party supplier and checks it before delivery. This manual step is why delivery is estimated at 30 minutes to 1 hour.'],
   ['Credentials land in your account', 'The IP, username and password are saved encrypted against your order. The moment they are added, your server shows as Active in your dashboard.'],
   ['You connect', 'Open Remote Desktop Connection on Windows, enter the details from your dashboard, and you are in. Support tickets are there if anything is off.'],
 ];

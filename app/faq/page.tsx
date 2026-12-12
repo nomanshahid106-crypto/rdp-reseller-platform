@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import { PageHero, FaqList, CtaBand } from '@/components/public';
 
 const FAQS: [string, string][] = [
-  ['How long does delivery take?', 'Estimated 10–15 minutes after verified payment. Fulfilment is manual, so delays can occasionally occur — if that happens, your order is marked Delayed with an update in your dashboard.'],
+  ['How long does delivery take?', 'Estimated 30 minutes to 1 hour after verified payment. Fulfilment is manual, so delays can occasionally occur — if that happens, your order is marked Delayed with an update in your dashboard.'],
   ['Where do I find my RDP details?', 'In your dashboard, as soon as the status becomes Active. For your security, passwords are never sent in plain email — you log in to your account to view them.'],
   ['How do I connect?', 'On Windows, open Remote Desktop Connection (mstsc), enter the IP/hostname from your dashboard, then the username and password shown with your order.'],
   ['What operating system do the servers run?', 'Windows Server — the exact version is listed on each package before you order, along with the location, RAM, CPU and storage.'],

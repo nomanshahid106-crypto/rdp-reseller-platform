@@ -24,7 +24,7 @@ export default function Page() {
         if (d.gateway) { setGateway(d.gateway); setAmount(d.amountUSD); }
         if (d.paymentStatus === 'Payment Verified') {
           setOk(true);
-          setMsg('Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 10–15 minutes.');
+          setMsg('Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 30 minutes to 1 hour.');
         }
       })
       .catch(() => setGateway('sandbox'));

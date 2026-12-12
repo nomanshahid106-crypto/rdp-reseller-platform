@@ -11,7 +11,7 @@ import { PageHero, CtaBand } from '@/components/public';
 export const dynamic = 'force-dynamic';
 
 const ASSURANCES: [string, string][] = [
-  ['Manual fulfilment', 'Each RDP is purchased and checked by our team after your payment is verified — estimated delivery 10–15 minutes.'],
+  ['Manual fulfilment', 'Each RDP is purchased and checked by our team after your payment is verified — estimated delivery 30 minutes to 1 hour.'],
   ['Encrypted credentials', 'Your IP, username and password are stored encrypted and shown only inside your account — never by plain email.'],
   ['Track it live', 'Watch your order move from Processing to Active in your dashboard, and open a support ticket any time.'],
 ];

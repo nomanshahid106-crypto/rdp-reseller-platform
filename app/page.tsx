@@ -13,8 +13,8 @@ const iconProps = {
 
 const FEATURES: { title: string; text: string; icon: React.ReactNode }[] = [
   {
-    title: 'Fast manual delivery',
-    text: 'Every order is prepared by our team after verified payment — estimated delivery is 10–15 minutes, and you can watch the status change in your dashboard.',
+    title: 'Checked manual delivery',
+    text: 'Every order is prepared by our team after verified payment — estimated delivery is 30 minutes to 1 hour, and you can watch the status change in your dashboard.',
     icon: (<svg {...iconProps}><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z" /></svg>),
   },
   {
@@ -47,12 +47,12 @@ const FEATURES: { title: string; text: string; icon: React.ReactNode }[] = [
 const STEPS: [string, string][] = [
   ['Register & choose a package', 'Create your account and pick the RDP package that fits your workload and location.'],
   ['Pay at secure checkout', 'Complete checkout — your order moves to Processing only after the payment is verified on our server.'],
-  ['We prepare your RDP', 'Our team purchases and checks your server. Estimated delivery: 10–15 minutes after verified payment.'],
+  ['We prepare your RDP', 'Our team purchases and checks your server. Estimated delivery: 30 minutes to 1 hour after verified payment.'],
   ['Connect from your dashboard', 'Your IP, username and password appear in your account the moment your RDP is Active.'],
 ];
 
 const HOME_FAQS: [string, string][] = [
-  ['How long does delivery take?', 'Estimated 10–15 minutes after verified payment. Fulfilment is manual, so delays can occasionally occur — if that happens your order is marked Delayed with an update in your dashboard.'],
+  ['How long does delivery take?', 'Estimated 30 minutes to 1 hour after verified payment. Fulfilment is manual, so delays can occasionally occur — if that happens your order is marked Delayed with an update in your dashboard.'],
   ['Where do I find my RDP details?', 'In your dashboard, as soon as the status becomes Active. For your security, passwords are never sent in plain email — you log in to view them.'],
   ['How do I connect?', 'On Windows, open Remote Desktop Connection (mstsc), enter the IP/hostname from your dashboard, then the username and password shown with your order.'],
   ['Can I get a refund?', 'If we cannot deliver your RDP, you are eligible for a refund. See our Refund Policy for the full details.'],
@@ -60,7 +60,7 @@ const HOME_FAQS: [string, string][] = [
 
 const TRUST = [
   'Windows Server RDP',
-  'Manual fulfilment in 10–15 minutes',
+  'Manual fulfilment in 30 minutes to 1 hour',
   'Encrypted credentials',
   'Server-side verified payments',
 ];
@@ -144,7 +144,7 @@ export default async function Home() {
           <div>
             <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold tracking-[0.06em] uppercase text-brand-light bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              Windows RDP · Delivered in minutes
+              Windows RDP · Delivered within 1 hour
             </span>
             <h1 className="text-[42px] leading-[1.06] sm:text-6xl font-extrabold text-white mt-6 tracking-[-0.028em]">
               Remote Desktop,<br />

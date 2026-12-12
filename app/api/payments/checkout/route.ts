@@ -71,5 +71,5 @@ export async function POST(req: Request) {
   await audit(u.id, 'payment_verified', o.id);
   await sendEmail('paymentConfirmation', u.email, { orderId: o.id, amount: o.amountUSD });
   await sendEmail('orderProcessing', u.email, { orderId: o.id });
-  return NextResponse.json({ ok: true, message: 'Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 10–15 minutes.', transactionId: res.transactionId });
+  return NextResponse.json({ ok: true, message: 'Your payment has been confirmed. We are preparing your RDP. Estimated delivery time: 30 minutes to 1 hour.', transactionId: res.transactionId });
 }

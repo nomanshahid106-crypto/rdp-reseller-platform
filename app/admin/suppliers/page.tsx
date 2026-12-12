@@ -6,7 +6,7 @@ const FIELDS: { key: string; label: string; placeholder: string }[] = [
   { key: 'name', label: 'Supplier Name', placeholder: 'e.g. Hyonix' },
   { key: 'website', label: 'Website', placeholder: 'e.g. https://supplier.example.com' },
   { key: 'contact', label: 'Contact', placeholder: 'e.g. support@supplier.example.com' },
-  { key: 'notes', label: 'Notes', placeholder: 'e.g. Delivers within 10–15 minutes' },
+  { key: 'notes', label: 'Notes', placeholder: 'e.g. Delivers within 30 minutes' },
 ];
 
 export default function Page() {

@@ -64,7 +64,7 @@ export default function Footer({ initialAuthed = false }: { initialAuthed?: bool
         </div>
         <div className="border-t border-white/10 mt-12 pt-7 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#8fa8bf]">
           <p>© {new Date().getFullYear()} RDP Reseller. All rights reserved.</p>
-          <p>Estimated delivery 10–15 minutes after verified payment.</p>
+          <p>Estimated delivery 30 minutes to 1 hour after verified payment.</p>
         </div>
       </div>
     </footer>
